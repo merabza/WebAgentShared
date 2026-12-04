@@ -13,6 +13,7 @@ using SystemTools.Application.Abstractions.Messaging;
 using SystemTools.SharedKernel;
 using SystemTools.SystemToolsShared;
 using WebAgentContracts.WebAgentProjectsApiContracts.V1.Requests;
+using WebAgentContracts.WebAgentProjectsApiContracts.V1.Responses;
 using WebAgentContracts.WebAgentProjectsApiContracts.V1.Routes;
 using WebAgentShared.LibProjectsApi.CommandRequests;
 using WebAgentShared.LibProjectsApi.Handlers;
@@ -37,6 +38,7 @@ public static class ProjectsEndpoints
         group.MapDelete(ProjectsApiRoutes.Projects.RemoveProjectService, RemoveProjectService);
         group.MapPost(ProjectsApiRoutes.Projects.StartService, StartService);
         group.MapPost(ProjectsApiRoutes.Projects.StopService, StopService);
+        group.MapPost(ProjectsApiRoutes.Projects.DownloadHtml, DownloadHtml);
         group.MapPost(ProjectsApiRoutes.Projects.Update, Update);
         group.MapPost(ProjectsApiRoutes.Projects.UpdateHtml, UpdateHtml);
         group.MapPost(ProjectsApiRoutes.Projects.UpdateService, UpdateService);
@@ -90,6 +92,29 @@ public static class ProjectsEndpoints
         await messagesDataManager.SendMessage(userName, $"{nameof(Update)} finished", cancellationToken);
         return result.Match<string, Results<Ok<string>, BadRequest<Error[]>>>(res => TypedResults.Ok(res),
             failure => TypedResults.BadRequest(failure.Error.ToErrorArray()));
+    }
+
+    // POST api/projects/downloadhtml
+    private static async Task<Results<Ok<HtmlArchiveFileParameters>, BadRequest<Error[]>>> DownloadHtml(
+        [FromBody] DownloadHtmlRequest? request, ICurrentUserByApiKey currentUserByApiKey,
+        ICommandHandler<DownloadHtmlRequestCommand, HtmlArchiveFileParameters> handler,
+        IMessagesDataManager messagesDataManager, CancellationToken cancellationToken = default)
+    {
+        string userName = currentUserByApiKey.Name;
+        await messagesDataManager.SendMessage(userName, $"{nameof(DownloadHtml)} started", cancellationToken);
+        Debug.WriteLine($"Call {nameof(DownloadHtmlCommandHandler)} from {nameof(DownloadHtml)}");
+
+        if (request is null)
+        {
+            return TypedResults.BadRequest(ApiErrors.RequestIsEmpty.ToErrorArray());
+        }
+
+        DownloadHtmlRequestCommand command = request.AdaptTo(userName);
+        Result<HtmlArchiveFileParameters> result = await handler.Handle(command, cancellationToken);
+
+        await messagesDataManager.SendMessage(userName, $"{nameof(DownloadHtml)} finished", cancellationToken);
+        return result.Match<HtmlArchiveFileParameters, Results<Ok<HtmlArchiveFileParameters>, BadRequest<Error[]>>>(
+            res => TypedResults.Ok(res), failure => TypedResults.BadRequest(failure.Error.ToErrorArray()));
     }
 
     // POST api/projects/updatehtml

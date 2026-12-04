@@ -50,6 +50,11 @@ public static class ProjectsErrors
         return Error.Problem(nameof(HtmlCannotBeUpdated), $"cannot be updated Html of Project {projectName}");
     }
 
+    public static Error HtmlCannotBeDownloaded(string projectName)
+    {
+        return Error.Problem(nameof(HtmlCannotBeDownloaded), $"cannot be downloaded Html of Project {projectName}");
+    }
+
     public static Error CannotBeStoppedService(string projectName)
     {
         return Error.Problem(nameof(CannotBeStoppedService), $"{projectName} service can not stopped");

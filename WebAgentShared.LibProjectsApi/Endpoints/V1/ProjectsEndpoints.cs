@@ -38,6 +38,7 @@ public static class ProjectsEndpoints
         group.MapPost(ProjectsApiRoutes.Projects.StartService, StartService);
         group.MapPost(ProjectsApiRoutes.Projects.StopService, StopService);
         group.MapPost(ProjectsApiRoutes.Projects.Update, Update);
+        group.MapPost(ProjectsApiRoutes.Projects.UpdateHtml, UpdateHtml);
         group.MapPost(ProjectsApiRoutes.Projects.UpdateService, UpdateService);
         group.MapPost(ProjectsApiRoutes.Projects.UpdateSettings, UpdateSettings);
 
@@ -88,6 +89,28 @@ public static class ProjectsEndpoints
 
         await messagesDataManager.SendMessage(userName, $"{nameof(Update)} finished", cancellationToken);
         return result.Match<string, Results<Ok<string>, BadRequest<Error[]>>>(res => TypedResults.Ok(res),
+            failure => TypedResults.BadRequest(failure.Error.ToErrorArray()));
+    }
+
+    // POST api/projects/updatehtml
+    private static async Task<Results<Ok, BadRequest<Error[]>>> UpdateHtml([FromBody] UpdateHtmlRequest? request,
+        ICurrentUserByApiKey currentUserByApiKey, ICommandHandler<UpdateHtmlRequestCommand> handler,
+        IMessagesDataManager messagesDataManager, CancellationToken cancellationToken = default)
+    {
+        string userName = currentUserByApiKey.Name;
+        await messagesDataManager.SendMessage(userName, $"{nameof(UpdateHtml)} started", cancellationToken);
+        Debug.WriteLine($"Call {nameof(UpdateHtmlCommandHandler)} from {nameof(UpdateHtml)}");
+
+        if (request is null)
+        {
+            return TypedResults.BadRequest(ApiErrors.RequestIsEmpty.ToErrorArray());
+        }
+
+        UpdateHtmlRequestCommand command = request.AdaptTo(userName);
+        Result result = await handler.Handle(command, cancellationToken);
+
+        await messagesDataManager.SendMessage(userName, $"{nameof(UpdateHtml)} finished", cancellationToken);
+        return result.Match<Results<Ok, BadRequest<Error[]>>>(() => TypedResults.Ok(),
             failure => TypedResults.BadRequest(failure.Error.ToErrorArray()));
     }
 

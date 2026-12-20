@@ -73,8 +73,9 @@ public static class ProjectsEndpoints
     }
 
     // POST api/projects/update
-    private static async Task<Results<Ok<string>, BadRequest<Error[]>>> Update([FromBody] ProjectUpdateRequest? request,
-        ICurrentUserByApiKey currentUserByApiKey, ICommandHandler<ProjectUpdateRequestCommand, string> handler,
+    private static async Task<Results<Ok<ProgramInstallResult>, BadRequest<Error[]>>> Update(
+        [FromBody] ProjectUpdateRequest? request, ICurrentUserByApiKey currentUserByApiKey,
+        ICommandHandler<ProjectUpdateRequestCommand, ProgramInstallResult> handler,
         IMessagesDataManager messagesDataManager, CancellationToken cancellationToken = default)
     {
         string userName = currentUserByApiKey.Name;
@@ -87,10 +88,11 @@ public static class ProjectsEndpoints
         }
 
         ProjectUpdateRequestCommand command = request.AdaptTo(userName);
-        Result<string> result = await handler.Handle(command, cancellationToken);
+        Result<ProgramInstallResult> result = await handler.Handle(command, cancellationToken);
 
         await messagesDataManager.SendMessage(userName, $"{nameof(Update)} finished", cancellationToken);
-        return result.Match<string, Results<Ok<string>, BadRequest<Error[]>>>(res => TypedResults.Ok(res),
+        return result.Match<ProgramInstallResult, Results<Ok<ProgramInstallResult>, BadRequest<Error[]>>>(
+            res => TypedResults.Ok(res),
             failure => TypedResults.BadRequest(failure.Error.ToErrorArray()));
     }
 
@@ -140,9 +142,9 @@ public static class ProjectsEndpoints
     }
 
     // POST api/projects/updateservice
-    private static async Task<Results<Ok<string>, BadRequest<Error[]>>> UpdateService(
+    private static async Task<Results<Ok<ProgramInstallResult>, BadRequest<Error[]>>> UpdateService(
         [FromBody] UpdateServiceRequest? request, ICurrentUserByApiKey currentUserByApiKey,
-        ICommandHandler<UpdateServiceRequestCommand, string> handler, IMessagesDataManager messagesDataManager,
+        ICommandHandler<UpdateServiceRequestCommand, ProgramInstallResult> handler, IMessagesDataManager messagesDataManager,
         CancellationToken cancellationToken = default)
     {
         string userName = currentUserByApiKey.Name;
@@ -155,10 +157,11 @@ public static class ProjectsEndpoints
         }
 
         UpdateServiceRequestCommand command = request.AdaptTo(userName);
-        Result<string> result = await handler.Handle(command, cancellationToken);
+        Result<ProgramInstallResult> result = await handler.Handle(command, cancellationToken);
 
         await messagesDataManager.SendMessage(userName, $"{nameof(UpdateService)} finished", cancellationToken);
-        return result.Match<string, Results<Ok<string>, BadRequest<Error[]>>>(res => TypedResults.Ok(res),
+        return result.Match<ProgramInstallResult, Results<Ok<ProgramInstallResult>, BadRequest<Error[]>>>(
+            res => TypedResults.Ok(res),
             failure => TypedResults.BadRequest(failure.Error.ToErrorArray()));
     }
 

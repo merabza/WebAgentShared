@@ -1,9 +1,10 @@
 ﻿using System.Collections.Generic;
 using SystemTools.Application.Abstractions.Messaging;
+using WebAgentContracts.WebAgentProjectsApiContracts.V1.Responses;
 
 namespace WebAgentShared.LibProjectsApi.CommandRequests;
 
-public sealed class UpdateServiceRequestCommand : ICommand<string>
+public sealed class UpdateServiceRequestCommand : ICommand<ProgramInstallResult>
 {
     public string? ProjectName { get; set; }
     public string? EnvironmentName { get; set; }

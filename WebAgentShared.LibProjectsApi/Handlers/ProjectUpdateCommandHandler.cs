@@ -7,9 +7,9 @@ using SystemTools.ApiContracts.Errors;
 using SystemTools.Application.Abstractions.Messaging;
 using SystemTools.SharedKernel;
 using SystemTools.SystemToolsShared;
-using ToolsManagement.Installer.Errors;
 using ToolsManagement.Installer.Models;
 using ToolsManagement.Installer.ProjectManagers;
+using WebAgentContracts.WebAgentProjectsApiContracts.V1.Responses;
 using WebAgentShared.LibProjectsApi.CommandRequests;
 using WebAgentShared.LibWebAgentData;
 
@@ -18,7 +18,7 @@ using WebAgentShared.LibWebAgentData;
 namespace WebAgentShared.LibProjectsApi.Handlers;
 
 // ReSharper disable once ClassNeverInstantiated.Global
-public sealed class ProjectUpdateCommandHandler : ICommandHandler<ProjectUpdateRequestCommand, string>
+public sealed class ProjectUpdateCommandHandler : ICommandHandler<ProjectUpdateRequestCommand, ProgramInstallResult>
 {
     private readonly IApplication _application;
     private readonly IConfiguration _config;
@@ -34,7 +34,7 @@ public sealed class ProjectUpdateCommandHandler : ICommandHandler<ProjectUpdateR
         _application = application;
     }
 
-    public async Task<Result<string>> Handle(ProjectUpdateRequestCommand request, CancellationToken cancellationToken)
+    public async Task<Result<ProgramInstallResult>> Handle(ProjectUpdateRequestCommand request, CancellationToken cancellationToken)
     {
         var installerSettings = InstallerSettings.Create(_config);
 
@@ -82,19 +82,13 @@ public sealed class ProjectUpdateCommandHandler : ICommandHandler<ProjectUpdateR
             return ProjectsErrors.AgentClientDoesNotCreated;
         }
 
-        Result<string> installProgramResult = await agentClient.InstallProgram(request.ProjectName,
+        Result<ProgramInstallResult> installProgramResult = await agentClient.InstallProgram(request.ProjectName,
             request.EnvironmentName, programArchiveDateMask, programArchiveExtension, parametersFileDateMask,
             parametersFileExtension, request.SpaEnvMode, request.ForceInstall, cancellationToken);
 
         if (installProgramResult.IsSuccess)
         {
             return installProgramResult.Value;
-        }
-
-        //ბოლო ვერსია უკვე დაინსტალირებულია: შეცდომა ცალკე ბრუნდება, რომ კლიენტმა ის იცნოს და გადაინსტალირება შესთავაზოს
-        if (InstallerErrors.IsLatestVersionAlreadyInstalled(installProgramResult.Error))
-        {
-            return installProgramResult.Error;
         }
 
         Error err = ProjectsErrors.CannotBeUpdatedProject(request.ProjectName);

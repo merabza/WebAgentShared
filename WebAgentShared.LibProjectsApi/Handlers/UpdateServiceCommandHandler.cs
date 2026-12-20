@@ -7,9 +7,9 @@ using ParametersManagement.LibFileParameters.Models;
 using SystemTools.Application.Abstractions.Messaging;
 using SystemTools.SharedKernel;
 using SystemTools.SystemToolsShared;
-using ToolsManagement.Installer.Errors;
 using ToolsManagement.Installer.Models;
 using ToolsManagement.Installer.ProjectManagers;
+using WebAgentContracts.WebAgentProjectsApiContracts.V1.Responses;
 using WebAgentShared.LibProjectsApi.CommandRequests;
 using WebAgentShared.LibWebAgentData;
 
@@ -18,7 +18,7 @@ using WebAgentShared.LibWebAgentData;
 namespace WebAgentShared.LibProjectsApi.Handlers;
 
 // ReSharper disable once ClassNeverInstantiated.Global
-public sealed class UpdateServiceCommandHandler : ICommandHandler<UpdateServiceRequestCommand, string>
+public sealed class UpdateServiceCommandHandler : ICommandHandler<UpdateServiceRequestCommand, ProgramInstallResult>
 {
     private readonly IApplication _application;
     private readonly IConfiguration _config;
@@ -34,7 +34,7 @@ public sealed class UpdateServiceCommandHandler : ICommandHandler<UpdateServiceR
         _application = application;
     }
 
-    public async Task<Result<string>> Handle(UpdateServiceRequestCommand request, CancellationToken cancellationToken)
+    public async Task<Result<ProgramInstallResult>> Handle(UpdateServiceRequestCommand request, CancellationToken cancellationToken)
     {
         var installerSettings = InstallerSettings.Create(_config);
 
@@ -135,7 +135,7 @@ public sealed class UpdateServiceCommandHandler : ICommandHandler<UpdateServiceR
             return new ValidationError([.. errors]);
         }
 
-        Result<string> installServiceResult = await agentClient.InstallService(request.ProjectName,
+        Result<ProgramInstallResult> installServiceResult = await agentClient.InstallService(request.ProjectName,
             request.EnvironmentName, request.ServiceUserName, request.AppSettingsFileName, programArchiveDateMask,
             programArchiveExtension, parametersFileDateMask, parametersFileExtension,
             request.ServiceDescriptionSignature, request.ProjectDescription, request.PortsToOpen ?? [],
@@ -143,12 +143,6 @@ public sealed class UpdateServiceCommandHandler : ICommandHandler<UpdateServiceR
         if (installServiceResult.IsSuccess)
         {
             return installServiceResult.Value;
-        }
-
-        //ბოლო ვერსია უკვე დაინსტალირებულია: შეცდომა ცალკე ბრუნდება, რომ კლიენტმა ის იცნოს და გადაინსტალირება შესთავაზოს
-        if (InstallerErrors.IsLatestVersionAlreadyInstalled(installServiceResult.Error))
-        {
-            return installServiceResult.Error;
         }
 
         Error err = ProjectsErrors.CannotBeUpdatedProject(request.ProjectName);

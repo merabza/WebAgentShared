@@ -1,8 +1,9 @@
 ﻿using SystemTools.Application.Abstractions.Messaging;
+using WebAgentContracts.WebAgentProjectsApiContracts.V1.Responses;
 
 namespace WebAgentShared.LibProjectsApi.CommandRequests;
 
-public sealed class ProjectUpdateRequestCommand : ICommand<string>
+public sealed class ProjectUpdateRequestCommand : ICommand<ProgramInstallResult>
 {
     public string? ProjectName { get; set; }
     public string? EnvironmentName { get; set; }

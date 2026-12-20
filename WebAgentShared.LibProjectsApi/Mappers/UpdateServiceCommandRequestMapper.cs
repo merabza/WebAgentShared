@@ -20,6 +20,8 @@ public static class UpdateServiceCommandRequestMapper
             ServiceDescriptionSignature = updateServiceRequest.ServiceDescriptionSignature,
             ProjectDescription = updateServiceRequest.ProjectDescription,
             PortsToOpen = updateServiceRequest.PortsToOpen,
+            SpaEnvMode = updateServiceRequest.SpaEnvMode,
+            ForceInstall = updateServiceRequest.ForceInstall,
             UserName = userName
         };
     }

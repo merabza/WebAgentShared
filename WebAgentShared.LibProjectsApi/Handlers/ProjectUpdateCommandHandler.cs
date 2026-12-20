@@ -7,6 +7,7 @@ using SystemTools.ApiContracts.Errors;
 using SystemTools.Application.Abstractions.Messaging;
 using SystemTools.SharedKernel;
 using SystemTools.SystemToolsShared;
+using ToolsManagement.Installer.Errors;
 using ToolsManagement.Installer.Models;
 using ToolsManagement.Installer.ProjectManagers;
 using WebAgentShared.LibProjectsApi.CommandRequests;
@@ -83,11 +84,17 @@ public sealed class ProjectUpdateCommandHandler : ICommandHandler<ProjectUpdateR
 
         Result<string> installProgramResult = await agentClient.InstallProgram(request.ProjectName,
             request.EnvironmentName, programArchiveDateMask, programArchiveExtension, parametersFileDateMask,
-            parametersFileExtension, cancellationToken);
+            parametersFileExtension, request.SpaEnvMode, request.ForceInstall, cancellationToken);
 
         if (installProgramResult.IsSuccess)
         {
             return installProgramResult.Value;
+        }
+
+        //ბოლო ვერსია უკვე დაინსტალირებულია: შეცდომა ცალკე ბრუნდება, რომ კლიენტმა ის იცნოს და გადაინსტალირება შესთავაზოს
+        if (InstallerErrors.IsLatestVersionAlreadyInstalled(installProgramResult.Error))
+        {
+            return installProgramResult.Error;
         }
 
         Error err = ProjectsErrors.CannotBeUpdatedProject(request.ProjectName);

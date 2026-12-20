@@ -11,4 +11,10 @@ public sealed class ProjectUpdateRequestCommand : ICommand<string>
     public string? ParametersFileDateMask { get; set; }
     public string? ParametersFileExtension { get; set; }
     public string? UserName { get; set; }
+
+    //პროგრამის არქივის სახელის ნაწილი; null ან ცარიელი ნიშნავს, რომ სახელში არ შედის
+    public string? SpaEnvMode { get; set; }
+
+    //აუცილებელი დაინსტალირება: false-ისას უკვე დაინსტალირებული ბოლო ვერსია თავიდან აღარ ინსტალირდება
+    public bool ForceInstall { get; set; }
 }

@@ -19,4 +19,10 @@ public sealed class UpdateServiceRequestCommand : ICommand<string>
 
     //firewall-ში გასახსნელი პორტები; null ან ცარიელი სია ნიშნავს, რომ არაფერი იხსნება
     public List<int>? PortsToOpen { get; set; }
+
+    //პროგრამის არქივის სახელის ნაწილი; null ან ცარიელი ნიშნავს, რომ სახელში არ შედის
+    public string? SpaEnvMode { get; set; }
+
+    //აუცილებელი დაინსტალირება: false-ისას უკვე დაინსტალირებული ბოლო ვერსია თავიდან აღარ ინსტალირდება
+    public bool ForceInstall { get; set; }
 }

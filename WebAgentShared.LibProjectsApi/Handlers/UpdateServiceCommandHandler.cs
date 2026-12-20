@@ -7,6 +7,7 @@ using ParametersManagement.LibFileParameters.Models;
 using SystemTools.Application.Abstractions.Messaging;
 using SystemTools.SharedKernel;
 using SystemTools.SystemToolsShared;
+using ToolsManagement.Installer.Errors;
 using ToolsManagement.Installer.Models;
 using ToolsManagement.Installer.ProjectManagers;
 using WebAgentShared.LibProjectsApi.CommandRequests;
@@ -138,10 +139,16 @@ public sealed class UpdateServiceCommandHandler : ICommandHandler<UpdateServiceR
             request.EnvironmentName, request.ServiceUserName, request.AppSettingsFileName, programArchiveDateMask,
             programArchiveExtension, parametersFileDateMask, parametersFileExtension,
             request.ServiceDescriptionSignature, request.ProjectDescription, request.PortsToOpen ?? [],
-            cancellationToken);
+            request.SpaEnvMode, request.ForceInstall, cancellationToken);
         if (installServiceResult.IsSuccess)
         {
             return installServiceResult.Value;
+        }
+
+        //ბოლო ვერსია უკვე დაინსტალირებულია: შეცდომა ცალკე ბრუნდება, რომ კლიენტმა ის იცნოს და გადაინსტალირება შესთავაზოს
+        if (InstallerErrors.IsLatestVersionAlreadyInstalled(installServiceResult.Error))
+        {
+            return installServiceResult.Error;
         }
 
         Error err = ProjectsErrors.CannotBeUpdatedProject(request.ProjectName);

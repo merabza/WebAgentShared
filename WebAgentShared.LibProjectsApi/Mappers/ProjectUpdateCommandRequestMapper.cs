@@ -15,6 +15,8 @@ public static class ProjectUpdateCommandRequestMapper
             ProgramArchiveExtension = projectUpdateRequest.ProgramArchiveExtension,
             ParametersFileDateMask = projectUpdateRequest.ParametersFileDateMask,
             ParametersFileExtension = projectUpdateRequest.ParametersFileExtension,
+            SpaEnvMode = projectUpdateRequest.SpaEnvMode,
+            ForceInstall = projectUpdateRequest.ForceInstall,
             UserName = userName
         };
     }

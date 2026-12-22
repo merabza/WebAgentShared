@@ -39,6 +39,8 @@ public static class ProjectsEndpoints
         group.MapPost(ProjectsApiRoutes.Projects.StartService, StartService);
         group.MapPost(ProjectsApiRoutes.Projects.StopService, StopService);
         group.MapPost(ProjectsApiRoutes.Projects.DownloadHtml, DownloadHtml);
+        group.MapPost(ProjectsApiRoutes.Projects.TurnOffMaintenancePage, TurnOffMaintenancePage);
+        group.MapPost(ProjectsApiRoutes.Projects.TurnOnMaintenancePage, TurnOnMaintenancePage);
         group.MapPost(ProjectsApiRoutes.Projects.Update, Update);
         group.MapPost(ProjectsApiRoutes.Projects.UpdateHtml, UpdateHtml);
         group.MapPost(ProjectsApiRoutes.Projects.UpdateService, UpdateService);
@@ -137,6 +139,47 @@ public static class ProjectsEndpoints
         Result result = await handler.Handle(command, cancellationToken);
 
         await messagesDataManager.SendMessage(userName, $"{nameof(UpdateHtml)} finished", cancellationToken);
+        return result.Match<Results<Ok, BadRequest<Error[]>>>(() => TypedResults.Ok(),
+            failure => TypedResults.BadRequest(failure.Error.ToErrorArray()));
+    }
+
+    // POST api/projects/turnonmaintenancepage
+    private static async Task<Results<Ok, BadRequest<Error[]>>> TurnOnMaintenancePage(
+        [FromBody] TurnOnMaintenancePageRequest? request, ICurrentUserByApiKey currentUserByApiKey,
+        ICommandHandler<TurnOnMaintenancePageRequestCommand> handler, IMessagesDataManager messagesDataManager,
+        CancellationToken cancellationToken = default)
+    {
+        string userName = currentUserByApiKey.Name;
+        await messagesDataManager.SendMessage(userName, $"{nameof(TurnOnMaintenancePage)} started", cancellationToken);
+        Debug.WriteLine($"Call {nameof(TurnOnMaintenancePageCommandHandler)} from {nameof(TurnOnMaintenancePage)}");
+
+        if (request is null)
+        {
+            return TypedResults.BadRequest(ApiErrors.RequestIsEmpty.ToErrorArray());
+        }
+
+        TurnOnMaintenancePageRequestCommand command = request.AdaptTo(userName);
+        Result result = await handler.Handle(command, cancellationToken);
+
+        await messagesDataManager.SendMessage(userName, $"{nameof(TurnOnMaintenancePage)} finished", cancellationToken);
+        return result.Match<Results<Ok, BadRequest<Error[]>>>(() => TypedResults.Ok(),
+            failure => TypedResults.BadRequest(failure.Error.ToErrorArray()));
+    }
+
+    // POST api/projects/turnoffmaintenancepage/{siteDomain}
+    private static async Task<Results<Ok, BadRequest<Error[]>>> TurnOffMaintenancePage(
+        [FromRoute] string siteDomain, ICurrentUserByApiKey currentUserByApiKey,
+        ICommandHandler<TurnOffMaintenancePageRequestCommand> handler, IMessagesDataManager messagesDataManager,
+        CancellationToken cancellationToken = default)
+    {
+        string userName = currentUserByApiKey.Name;
+        await messagesDataManager.SendMessage(userName, $"{nameof(TurnOffMaintenancePage)} started", cancellationToken);
+        Debug.WriteLine($"Call {nameof(TurnOffMaintenancePageCommandHandler)} from {nameof(TurnOffMaintenancePage)}");
+
+        var command = new TurnOffMaintenancePageRequestCommand { SiteDomain = siteDomain, UserName = userName };
+        Result result = await handler.Handle(command, cancellationToken);
+
+        await messagesDataManager.SendMessage(userName, $"{nameof(TurnOffMaintenancePage)} finished", cancellationToken);
         return result.Match<Results<Ok, BadRequest<Error[]>>>(() => TypedResults.Ok(),
             failure => TypedResults.BadRequest(failure.Error.ToErrorArray()));
     }
